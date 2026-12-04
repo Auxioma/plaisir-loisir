@@ -381,7 +381,7 @@ final class EventsController extends AbstractController
             'stats' => [
                 'invited' => \count($invited),
                 // L'organisateur est inscrit d'office : il n'est pas compté.
-                'going' => max(0, \count($going) - (\in_array($user, $goingUsers, true) ? 1 : 0)),
+                'going' => $registrations->countGoing($event),
                 'pending' => max(0, \count($invited) - \count($answered)),
                 'waiting' => $waiting,
             ],

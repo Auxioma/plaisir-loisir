@@ -152,14 +152,25 @@
                 </div>
                 {% if entity.showParticipants or is_organizer %}
                     <div class="evn-parts">
+                        {# L'organisateur est montré en tête mais n'est pas compté (04/12). #}
+                        {% if entity.organizer %}
+                            {% set host = entity.organizer %}
+                            <div class="evn-part">
+                                <span class="evn-part__avatar">
+                                    {% if host.avatarPath %}<img src="{{ image_url(host.avatarPath, 'avatar') }}" alt="" loading="lazy" decoding="async">{% else %}<span class="evn-part__initials">{{ (host.firstName|first ~ host.lastName|first)|upper }}</span>{% endif %}
+                                    <span class="evn-part__tag">{{ 'Hôte'|trans }}</span>
+                                </span>
+                                <span class="evn-part__name">{{ host.firstName }} {{ host.lastName|first }}.</span>
+                                <span class="evn-part__role">{{ 'Organisateur'|trans }}</span>
+                            </div>
+                        {% endif %}
                         {% for r in going|slice(0, 5) %}
                             <div class="evn-part">
                                 <span class="evn-part__avatar">
                                     {% if r.user.avatarPath %}<img src="{{ image_url(r.user.avatarPath, 'avatar') }}" alt="" loading="lazy" decoding="async">{% else %}<span class="evn-part__initials">{{ (r.user.firstName|first ~ r.user.lastName|first)|upper }}</span>{% endif %}
-                                    {% if r.user == entity.organizer %}<span class="evn-part__tag">{{ 'Hôte'|trans }}</span>{% endif %}
                                 </span>
                                 <span class="evn-part__name">{{ r.user.firstName }} {{ r.user.lastName|first }}.</span>
-                                <span class="evn-part__role">{{ r.user == entity.organizer ? 'Organisateur'|trans : 'Membre'|trans }}</span>
+                                <span class="evn-part__role">{{ 'Membre'|trans }}</span>
                             </div>
                         {% else %}
                             <p class="evn-muted">{{ 'Soyez le premier à participer !'|trans }}</p>

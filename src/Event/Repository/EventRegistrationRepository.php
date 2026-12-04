@@ -8,6 +8,7 @@ use App\Event\Entity\Event;
 use App\Event\Entity\EventRegistration;
 use App\User\Entity\User;
 use Doctrine\Bundle\DoctrineBundle\Repository\ServiceEntityRepository;
+use Doctrine\ORM\QueryBuilder;
 use Doctrine\Persistence\ManagerRegistry;
 
 /**
@@ -25,10 +26,23 @@ class EventRegistrationRepository extends ServiceEntityRepository
         return $this->findOneBy(['event' => $event, 'user' => $user]);
     }
 
-    /** @return list<EventRegistration> */
+    /**
+     * Participants confirmés, organisateur exclu (demande client du 04/12) :
+     * il est inscrit d'office mais ne compte ni dans les participants ni dans
+     * les places.
+     *
+     * @return list<EventRegistration>
+     */
     public function findGoing(Event $event, ?int $limit = null): array
     {
-        return $this->findBy(['event' => $event, 'status' => EventRegistration::GOING], ['createdAt' => 'ASC'], $limit);
+        /** @var list<EventRegistration> $results */
+        $results = $this->goingQuery($event)
+            ->orderBy('r.createdAt', 'ASC')
+            ->setMaxResults($limit)
+            ->getQuery()
+            ->getResult();
+
+        return $results;
     }
 
     /**
@@ -53,8 +67,26 @@ class EventRegistrationRepository extends ServiceEntityRepository
         return $results;
     }
 
+    /** Nombre de participants confirmés, organisateur exclu. */
     public function countGoing(Event $event): int
     {
-        return $this->count(['event' => $event, 'status' => EventRegistration::GOING]);
+        return (int) $this->goingQuery($event)
+            ->select('COUNT(r.id)')
+            ->getQuery()
+            ->getSingleScalarResult();
+    }
+
+    private function goingQuery(Event $event): QueryBuilder
+    {
+        $qb = $this->createQueryBuilder('r')
+            ->andWhere('r.event = :event')
+            ->andWhere('r.status = :going')
+            ->setParameter('event', $event->getId(), 'ulid')
+            ->setParameter('going', EventRegistration::GOING);
+        if (null !== ($organizer = $event->getOrganizer())) {
+            $qb->andWhere('r.user != :organizer')->setParameter('organizer', $organizer->getId(), 'ulid');
+        }
+
+        return $qb;
     }
 }

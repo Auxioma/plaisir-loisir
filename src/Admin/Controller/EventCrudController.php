@@ -152,7 +152,7 @@ class EventCrudController extends AbstractCrudController
             $context->buildViolation('Le lien de connexion est obligatoire.')->atPath('onlineUrl')->addViolation();
         }
         if (null !== $event->getCapacity() && $event->getCapacity() < $this->management->requiredCapacity($event)) {
-            $context->buildViolation('La capacité ne peut pas être inférieure au nombre d’inscrits, organisateur compris.')->atPath('capacity')->addViolation();
+            $context->buildViolation('La capacité ne peut pas être inférieure au nombre de participants inscrits (organisateur non compté).')->atPath('capacity')->addViolation();
         }
         if ($event->getOrganizer()?->isProvider()) {
             $context->buildViolation('Choisissez un client ou un administrateur comme organisateur.')->atPath('organizer')->addViolation();

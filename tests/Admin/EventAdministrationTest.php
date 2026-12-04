@@ -45,7 +45,8 @@ final class EventAdministrationTest extends WebTestCase
         $event = $this->em()->getRepository(Event::class)->findOneBy(['title' => $title]);
         self::assertNotNull($event);
         self::assertSame('published', $event->getStatus());
-        self::assertSame(1, $event->getParticipantsCount());
+        // L'organisateur est inscrit d'office mais n'est pas compté (04/12).
+        self::assertSame(0, $event->getParticipantsCount());
         self::assertFalse($event->isPrivate());
         self::assertSame((string) $organizer->getId(), (string) $event->getOrganizer()->getId());
         $client->request('GET', '/evenements/detail/'.$event->getSlug());
@@ -111,7 +112,7 @@ final class EventAdministrationTest extends WebTestCase
         $client = static::createClient();
         $admin = $this->user(['ROLE_ADMIN']);
         $owner = $this->user();
-        $event = $this->event($owner)->setCapacity(2)->setWaitlist(true)->setParticipantsCount(2);
+        $event = $this->event($owner)->setCapacity(1)->setWaitlist(true)->setParticipantsCount(1);
         $going = new EventRegistration($event, $this->user());
         $waiting = new EventRegistration($event, $this->user(), EventRegistration::WAITLIST);
         $this->em()->persist($going);
@@ -130,7 +131,7 @@ final class EventAdministrationTest extends WebTestCase
         $this->em()->clear();
         self::assertNull($this->em()->find(EventRegistration::class, $goingId));
         self::assertSame(EventRegistration::GOING, $this->em()->find(EventRegistration::class, $waitingId)->getStatus());
-        self::assertSame(2, $this->em()->find(Event::class, $eventId)->getParticipantsCount());
+        self::assertSame(1, $this->em()->find(Event::class, $eventId)->getParticipantsCount());
     }
 
     public function testFullEventCannotConfirmAnotherParticipant(): void
@@ -138,6 +139,8 @@ final class EventAdministrationTest extends WebTestCase
         $client = static::createClient();
         $admin = $this->user(['ROLE_ADMIN']);
         $event = $this->event($this->user())->setCapacity(1);
+        // L'organisateur n'occupe pas de place : c'est ce participant qui remplit l'événement.
+        $this->em()->persist(new EventRegistration($event, $this->user()));
         $waiting = new EventRegistration($event, $this->user(), EventRegistration::WAITLIST);
         $this->em()->persist($waiting);
         $this->em()->flush();
@@ -171,7 +174,7 @@ final class EventAdministrationTest extends WebTestCase
         ]));
         self::assertResponseRedirects();
         $this->em()->clear();
-        self::assertSame(2, $this->em()->find(Event::class, $eventId)->getParticipantsCount());
+        self::assertSame(1, $this->em()->find(Event::class, $eventId)->getParticipantsCount());
         $crawler = $client->request('GET', '/admin/event-registration/new');
         $client->submit($crawler->selectButton('Ajouter l’inscription')->form([
             'form[event]' => $eventId, 'form[user]' => $participantId, 'form[status]' => EventRegistration::GOING,
@@ -315,7 +318,7 @@ final class EventAdministrationTest extends WebTestCase
 
     private function event(User $organizer): Event
     {
-        $event = (new Event())->setTitle('Événement géré '.uniqid())->setSlug('event-admin-'.uniqid())->setOrganizer($organizer)->setStartsAt(new \DateTimeImmutable('+2 months'))->setLocation('Paris')->setParticipantsCount(1);
+        $event = (new Event())->setTitle('Événement géré '.uniqid())->setSlug('event-admin-'.uniqid())->setOrganizer($organizer)->setStartsAt(new \DateTimeImmutable('+2 months'))->setLocation('Paris')->setParticipantsCount(0);
         $this->em()->persist($event);
         $this->em()->persist(new EventRegistration($event, $organizer));
         $this->em()->flush();
