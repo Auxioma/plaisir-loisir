@@ -71,5 +71,4 @@ temp_interactive_push.bat
 ###< liip/imagine-bundle ###
 
 # Sécurité : jamais de configuration VS Code versionnée (kit malware folderOpen)
-.vscode/
 *.code-workspace
