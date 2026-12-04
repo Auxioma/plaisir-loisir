@@ -8,6 +8,7 @@ use App\Event\Entity\Event;
 use App\Event\Entity\EventInvitation;
 use App\Event\Entity\EventRegistration;
 use App\Event\Repository\EventCategoryRepository;
+use App\Event\Repository\EventRegistrationRepository;
 use App\Event\Repository\EventRepository;
 use App\Event\StaticEventWizard;
 use App\Notification\Enum\NotificationCategory;
@@ -426,13 +427,14 @@ final class EventDraftService
         }
 
         // Organisateur inscrit d'office, invitations notifiées.
+        /** @var EventRegistrationRepository $repo */
         $repo = $this->entityManager->getRepository(EventRegistration::class);
         if (null === $repo->findOneBy(['event' => $event, 'user' => $organizer])) {
             $this->entityManager->persist(new EventRegistration($event, $organizer));
         }
         $this->invite($event, $organizer, (array) $d['invites'], (string) ($d['invite_emails'] ?? ''));
         $this->entityManager->flush();
-        $event->setParticipantsCount($repo->count(['event' => $event, 'status' => EventRegistration::GOING]));
+        $event->setParticipantsCount($repo->countGoing($event));
         $this->entityManager->flush();
 
         // Notifications (13/10, retours client n° 33 et 34) : l'organisateur

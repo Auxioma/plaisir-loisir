@@ -852,9 +852,15 @@
     border: 1px solid var(--pl-line, #e5e7eb); border-radius: 12px;
     padding: 22px 24px;
 }
-.evn-prow__avatar { width: 56px; height: 56px; border-radius: 50%; object-fit: cover; }
-.evn-prow__id { display: flex; flex-direction: column; gap: 8px; }
-.evn-prow__name { font-size: 16px; font-weight: 700; color: var(--pl-text-strong); }
+/* Pastille ronde de taille fixe : sans `flex: none`, la rangée l'étirait. */
+.evn-prow__avatar { flex: none; width: 56px; height: 56px; border-radius: 50%; object-fit: cover; }
+.evn-prow__initials {
+    display: inline-flex; align-items: center; justify-content: center;
+    background: #f3f0fe; color: #4f17e8; font-weight: 700; font-size: 18px;
+}
+.evn-prow__id { display: flex; flex-direction: column; align-items: flex-start; gap: 6px; min-width: 0; }
+.evn-prow__name { font-size: 16px; font-weight: 700; color: var(--pl-text-strong); overflow-wrap: anywhere; }
+.evn-prow--organizer { margin-bottom: 26px; border-color: var(--pl-action); }
 .evn-role-badge {
     display: inline-flex; align-items: center; gap: 7px;
     background: var(--evn-soft); color: var(--pl-action); border-radius: 999px;

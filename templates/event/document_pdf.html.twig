@@ -59,7 +59,7 @@ a { color: #5d00ff; word-wrap: break-word; }
     </div>
     <h2>{{ 'Participants'|trans }}</h2>
     {% if participants_visible %}
-        {% for registration in going %}<p>{{ registration.user.firstName }} {{ registration.user.lastName|first }}.{% if registration.user == entity.organizer %} · {{ 'Organisateur'|trans }}{% endif %}</p>{% else %}<p>{{ 'Soyez le premier à participer !'|trans }}</p>{% endfor %}
+        {% for registration in going %}<p>{{ registration.user.firstName }} {{ registration.user.lastName|first }}.</p>{% else %}<p>{{ 'Soyez le premier à participer !'|trans }}</p>{% endfor %}
     {% else %}<p>{{ 'L’organisateur a choisi de ne pas afficher la liste des participants.'|trans }}</p>{% endif %}
     {% if photos|length > 1 %}<h2>{{ 'Photos'|trans }}</h2>{% for photo in photos|slice(1) %}<img class="photo" src="{{ photo }}" alt="">{% endfor %}{% endif %}
     <div class="qr"><img src="{{ qr }}" alt="QR"><p>{{ 'Scanne pour confirmer ta présence'|trans }}</p><a href="{{ link }}">{{ 'Voir la page'|trans }}</a></div>

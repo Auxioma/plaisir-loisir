@@ -28,11 +28,8 @@ final class EventAdminService
 
     public function requiredCapacity(Event $event): int
     {
-        $count = null !== $event->getId() ? $this->registrations->countGoing($event) : 0;
-        $organizer = $event->getOrganizer();
-        $registration = null !== $event->getId() && null !== $organizer ? $this->registrations->findOneFor($event, $organizer) : null;
-
-        return $count + (null !== $organizer && (!$registration || EventRegistration::GOING !== $registration->getStatus()) ? 1 : 0);
+        // L'organisateur n'occupe pas de place : seuls les participants comptent.
+        return null !== $event->getId() ? $this->registrations->countGoing($event) : 0;
     }
 
     public function save(Event $event): void
